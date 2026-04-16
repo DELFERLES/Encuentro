@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<link rel="stylesheet" href="style.css">
+<title>Dos autos — Distancia dAB (m, s)</title>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" width="1600" height="820" aria-label="Simulación de dos autos"></canvas>
+
+  <div id="buttons-under" class="center" style="margin:8px 0;">
+    <button id="start">Iniciar</button>
+    <button id="reset">Reiniciar</button>
+  </div>
+
+  <div id="controls" role="region" aria-label="Controles">
+    <div class="row" style="align-items:center;">
+      <label style="margin-right:8px;">Modo:
+        <select id="mode">
+          <option value="same">Mismo sentido</option>
+          <option value="opposite">Sentidos opuestos</option>
+          <option value="meet">Marchan a encontrarse</option>
+        </select>
+      </label>
+
+      <!-- dAB input visible only in "meet" mode; sized to match other controls and renamed -->
+      <div id="dABRow" style="display:none;margin-left:6px;min-width:140px;">
+        <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="margin-right:6px;">Ciudades dAB (m)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+            <input id="dABInput" type="number" min="0" step="0.1" value="10000" style="width:110px;" aria-label="Ciudades dAB numérico"/>
+          </div>
+        </label>
+      </div>
+
+      <label style="min-width:140px;margin-left:6px;">Separación de escala (m)
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="scaleStep" type="number" min="200" max="2000" step="200" value="200" style="width:110px;" aria-label="Separación de escala numérico"/>
+        </div>
+      </label>
+    </div>
+
+    <!-- Posición A y Posición B en la misma fila, lado a lado -->
+    <div class="row small" style="align-items:center;gap:12px;">
+      <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="margin-right:6px;">Posición A (m)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="posA" type="number" min="-50000" max="50000" value="0" step="0.01" style="width:110px;" aria-label="Posición A numérico"/>
+        </div>
+      </label>
+
+      <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="margin-right:6px;">Posición B (m)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="posB" type="number" min="-50000" max="50000" value="10000" step="0.01" style="width:110px;" aria-label="Posición B numérico"/>
+        </div>
+      </label>
+    </div>
+
+
+
+    <div class="row small" style="align-items:center;gap:12px;">
+      <label style="min-width:160px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>Origen (m) — mover cero de escala</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="zero" type="number" min="-60000" max="60000" value="0" step="1" style="width:100px;" aria-label="Origen numérico" disabled />
+        </div>
+      </label>
+
+      <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>Tiempo (s)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="timeInput" type="number" min="0" step="0.1" value="0.0" style="width:100px;" aria-label="Tiempo numérico"/>
+        </div>
+      </label>
+    </div>
+
+    <div class="row small" style="align-items:center;gap:12px;">
+      <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="margin-right:6px;">Rapidez A (Va) m/s</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="va" type="number" min="0" max="60" value="16.67" step="0.01" style="width:110px;" aria-label="Rapidez A numérico"/>
+        </div>
+      </label>
+
+      <label style="min-width:140px;display:flex;flex-direction:column;gap:6px;margin:0;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="margin-right:6px;">Rapidez B (Vb) m/s</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input id="vb" type="number" min="0" max="60" value="11.11" step="0.01" style="width:110px;" aria-label="Rapidez B numérico"/>
+        </div>
+      </label>
+    </div>
+
+
+
+
+
+
+
+    <div class="row metrics">
+      <div><span class="metric-label">dAB</span>: <span id="dAB">10000.00</span> m</div>
+      <div><span class="metric-label">Separación (dA, dB)</span>: <span id="dA">0.00</span> m , <span id="dB">10000.00</span> m</div>
+      <div><span class="metric-label">Tiempo</span>: <span id="time">0.0</span> s</div>
+    </div>
+
+
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
